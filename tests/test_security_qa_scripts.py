@@ -67,6 +67,32 @@ class TestSecurityScanner(unittest.TestCase):
             self.assertNotIn("HARDCODED_API_KEY", rule_ids)
             self.assertNotIn("UNSAFE_EVAL_EXEC", rule_ids)
 
+    def test_detects_missing_timeout_path_traversal_and_honors_nosec_and_exclude(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            tdp = Path(td)
+            (tdp / "api.py").write_text(
+                "import os, requests\n"
+                "def a(url): return requests.get(url)\n"
+                "def b(req): return open(os.path.join('/data', req.query))\n"
+                "def c(url): return requests.get(url)  # nosec\n",
+                encoding="utf-8",
+            )
+            (tdp / "ignored.py").write_text("eval(x)\n", encoding="utf-8")
+            out = tdp / "out.json"
+            proc = run_py(SCAN_SEC, str(tdp), "--exclude", "ignored.py", "-o", str(out))
+            self.assertEqual(proc.returncode, 0)
+            findings = json.loads(out.read_text(encoding="utf-8"))["findings"]
+            rule_ids = {f["rule_id"] for f in findings}
+            self.assertIn("HTTP_MISSING_TIMEOUT", rule_ids)
+            self.assertIn("PATH_TRAVERSAL_RISK", rule_ids)
+            self.assertNotIn("UNSAFE_EVAL_EXEC", rule_ids)
+            # Only line 2 should trigger HTTP_MISSING_TIMEOUT (line 4 suppressed by # nosec)
+            self.assertEqual(sum(1 for f in findings if f["rule_id"] == "HTTP_MISSING_TIMEOUT"), 1)
+
+    def test_dogfood_own_skill_has_zero_security_findings(self) -> None:
+        proc = run_py(SCAN_SEC, "skills/security-testing-gate", "--fail-on", "low")
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+
 
 class TestPluginAuditor(unittest.TestCase):
     def test_audits_vulnerable_demo_plugin_and_clean_own_skill(self) -> None:

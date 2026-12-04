@@ -1,6 +1,6 @@
 {
   "name": "security-testing-gate",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "End-to-end security vulnerability audit (OWASP Top 10 + AI/Agent security), plugin/Skill/MCP testing, system resilience checks, and deterministic GO/NO-GO acceptance release gate.",
   "author": {
     "name": "Aiden-ML",

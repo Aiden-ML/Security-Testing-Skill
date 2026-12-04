@@ -3,7 +3,7 @@ name: security-testing-gate
 description: >-
   全链路安全检查、漏洞审计、插件测试、系统测试与验收门禁 Skill：按「资产盘点与测试范围 → 安全与漏洞审计探针（OWASP Top 10 + AI/Agent 安全）→ 插件/Skill/MCP 契约与权限测试 → 系统与韧性测试 → 验收测试（UAT）与确定性 GO/NO-GO 门禁裁决」五阶段工作流执行，内置静态安全扫描器、插件审计器与机器可审计 HTML/Markdown 门禁报告渲染器。当用户需要对项目/代码做安全检查、漏洞扫描、插件或 MCP 测试、系统集成与端到端测试、上线前验收测试（UAT）或出具发布放行门禁报告时触发。不用于纯新功能业务开发、UI 视觉原型设计、单行语法报错排查或仅解释安全概念而不执行检测的任务。
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   author: "Aiden-ML"
   compatibility: "Agent Skills open standard (Claude Code, Cursor, Codex, Antigravity, Gemini CLI). Deterministic scanners and gate renderer require Python 3.10+ standard library only."
 ---

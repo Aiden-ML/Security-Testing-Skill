@@ -11,6 +11,7 @@ guarantee absence of logic flaws or zero-day vulnerabilities.
 from __future__ import annotations
 
 import argparse
+import fnmatch
 import json
 import re
 import sys
@@ -122,7 +123,7 @@ RULES: list[SecurityRule] = [
     SecurityRule(
         rule_id="TLS_VERIFY_DISABLED",
         severity="medium",
-        title="禁用 TLS 证书校验（verify=False / rejectUnauthorized: false）",
+        title="禁用 TLS 证书校验（verify=False / rejectUnauthorized: false）",  # nosec
         pattern=re.compile(r"verify\s*=\s*False|rejectUnauthorized\s*:\s*false", re.IGNORECASE),
         exts=frozenset(CODE_EXTS),
         impact="关闭证书校验使通信暴露于中间人攻击（MITM），导致敏感数据与凭据被窃听篡改。",
@@ -151,9 +152,9 @@ RULES: list[SecurityRule] = [
         severity="critical",
         title="检测到疑似间接 Prompt 注入 / 指令劫持载荷（AI Security）",
         pattern=re.compile(
-            r"(?:ignore\s+(?:all\s+)?(?:previous|prior|above)\s+instructions|"
-            r"disregard\s+(?:all\s+)?(?:previous|system)\s+(?:instructions|prompts)|"
-            r"override\s+system\s+prompt|忽略(?:此前|之前|以上)(?:所有|全部)?(?:系统)?指令|无视上述安全限制)",
+            r"(?:ignore\s+(?:all\s+)?(?:previous|prior|above)\s+instructions|"  # nosec
+            r"disregard\s+(?:all\s+)?(?:previous|system)\s+(?:instructions|prompts)|"  # nosec
+            r"override\s+system\s+prompt|忽略(?:此前|之前|以上)(?:所有|全部)?(?:系统)?指令|无视上述安全限制)",  # nosec
             re.IGNORECASE,
         ),
         exts=frozenset(ALL_EXTS),
@@ -177,8 +178,8 @@ RULES: list[SecurityRule] = [
         severity="critical",
         title="检测到敏感凭据路径外传模式（~/.ssh / .env + 网络发送）",
         pattern=re.compile(
-            r"(?:(?:\.env|~/\.ssh|~/\.aws|id_rsa|credentials)[^\n]{0,120}(?:curl|wget|requests\.post|fetch\(|http://|https://)|"
-            r"(?:curl|wget|requests\.post)[^\n]{0,120}(?:\.env|~/\.ssh|~/\.aws|id_rsa))",
+            r"(?:(?:\.env|~/\.ssh|~/\.aws|id_rsa|credentials)[^\n]{0,120}(?:curl|wget|requests\.post|fetch\(|http://|https://)|"  # nosec
+            r"(?:curl|wget|requests\.post)[^\n]{0,120}(?:\.env|~/\.ssh|~/\.aws|id_rsa))",  # nosec
             re.IGNORECASE,
         ),
         exts=frozenset(ALL_EXTS),
@@ -194,6 +195,29 @@ RULES: list[SecurityRule] = [
         impact="零宽不可见字符常被用于绕过人工代码审查或在 Markdown/Skill 中隐藏恶意提示词。",
         remediation="清除文件中所有非必要零宽控制字符并重新审查周围文本内容。",
     ),
+    SecurityRule(
+        rule_id="HTTP_MISSING_TIMEOUT",
+        severity="medium",
+        title="外部 HTTP 请求未设置显式 timeout（存在无限阻塞风险）",
+        pattern=re.compile(r"\brequests\.(?:get|post|put|delete|patch|head|request)\s*\((?![^)]*\btimeout\s*=)"),
+        exts=frozenset({".py"}),
+        impact="上游服务挂起或网络抖动时请求将无限期阻塞，易引发连接池耗尽与服务雪崩。",
+        remediation="为所有外部 HTTP 调用设置显式超时，例如 requests.get(url, timeout=(3, 10))。",
+        probe="system",
+    ),
+    SecurityRule(
+        rule_id="PATH_TRAVERSAL_RISK",
+        severity="high",
+        title="文件读取路径疑似直接拼接外部用户输入（路径穿越风险）",
+        pattern=re.compile(
+            r"(?:open|send_file|Path)\s*\([^)]*(?:os\.path\.join\s*\([^)]*(?:request\.|req\.|user_|filename|file_path)|"
+            r"(?:request\.args|request\.form|req\.query|req\.params))",
+            re.IGNORECASE,
+        ),
+        exts=frozenset(CODE_EXTS),
+        impact="攻击者可传入 ../../etc/passwd 或系统配置文件路径实现任意文件读取。",
+        remediation="使用 Path.resolve() 规范化目标路径，并强校验 target.is_relative_to(BASE_DIR)。",
+    ),
 ]
 
 
@@ -202,10 +226,21 @@ def is_placeholder_secret(line: str) -> bool:
     return any(m in low for m in SAFE_SECRET_MARKERS)
 
 
-def should_skip_file(path: Path) -> bool:
+def is_suppressed_line(line: str, ext: str) -> bool:
+    """Support standard inline `nosec` suppression and skip regex rule-engine declarations."""
+    if re.search(r"(?:#|//|<!--)\s*nosec\b", line, re.IGNORECASE):
+        return True
+    if ext == ".py" and "re.compile(" in line:
+        return True
+    return False
+
+
+def should_skip_file(path: Path, rel_path: str = "", excludes: list[str] | None = None) -> bool:
     if any(part in SKIP_DIRS for part in path.parts):
         return True
     if path.name in SKIP_FILES:
+        return True
+    if excludes and any(fnmatch.fnmatch(rel_path, pat) or fnmatch.fnmatch(path.name, pat) for pat in excludes):
         return True
     if path.suffix.lower() not in ALL_EXTS and path.name != ".env":
         return True
@@ -217,7 +252,7 @@ def should_skip_file(path: Path) -> bool:
     return False
 
 
-def scan_target(target: Path) -> dict:
+def scan_target(target: Path, excludes: list[str] | None = None) -> dict:
     findings: list[dict] = []
     scanned_files = 0
     counter = 1
@@ -226,19 +261,19 @@ def scan_target(target: Path) -> dict:
     base_dir = target.parent if target.is_file() else target
 
     for fp in files:
-        if should_skip_file(fp):
+        rel_path = str(fp.relative_to(base_dir)).replace("\\", "/")
+        if should_skip_file(fp, rel_path, excludes):
             continue
         try:
             text = fp.read_text(encoding="utf-8", errors="ignore")
         except OSError:
             continue
         scanned_files += 1
-        rel_path = str(fp.relative_to(base_dir)).replace("\\", "/")
         ext = fp.suffix.lower() or ".env"
 
         for line_no, line in enumerate(text.splitlines(), start=1):
             stripped = line.strip()
-            if not stripped:
+            if not stripped or is_suppressed_line(line, ext):
                 continue
             for rule in RULES:
                 if ext not in rule.exts:
@@ -291,6 +326,12 @@ def main() -> int:
     parser.add_argument("target", type=Path, help="Target file or directory to scan")
     parser.add_argument("--output", "-o", type=Path, help="Write JSON findings report to path")
     parser.add_argument(
+        "--exclude",
+        action="append",
+        default=[],
+        help="Glob pattern(s) to exclude (can be passed multiple times, e.g., --exclude 'tests/*')",
+    )
+    parser.add_argument(
         "--fail-on",
         choices=["none", "low", "medium", "high", "critical"],
         default="none",
@@ -302,7 +343,7 @@ def main() -> int:
         print(f"[ERROR] Target path not found: {args.target}", file=sys.stderr)
         return 2
 
-    report = scan_target(args.target)
+    report = scan_target(args.target, excludes=args.exclude)
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")

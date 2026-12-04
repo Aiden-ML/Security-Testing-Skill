@@ -20,8 +20,10 @@ jobs:
       - name: L1 Static Skill Validation
         run: python scripts/validate_skills.py
 
-      - name: Dogfood Plugin Audit on Own Skill
-        run: python skills/security-testing-gate/scripts/audit_plugin.py skills/security-testing-gate
+      - name: Dogfood Security & Plugin Audit on Own Skill
+        run: |
+          python skills/security-testing-gate/scripts/scan_security.py skills/security-testing-gate --fail-on low
+          python skills/security-testing-gate/scripts/audit_plugin.py skills/security-testing-gate
 
       - name: L2 & L3 Eval Harness Dry-Run
         run: |

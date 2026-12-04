@@ -2,7 +2,7 @@
 
 [![Security & QA Gate CI](https://github.com/Aiden-ML/Security-Testing-Skill/actions/workflows/ci.yml/badge.svg)](https://github.com/Aiden-ML/Security-Testing-Skill/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-0F766E.svg)](LICENSE)
-[![Agent Skills Standard](https://img.shields.io/badge/Agent_Skills-v1.0.0-18181B.svg)](skills/security-testing-gate/SKILL.md)
+[![Agent Skills Standard](https://img.shields.io/badge/Agent_Skills-v1.1.0-18181B.svg)](skills/security-testing-gate/SKILL.md)
 
 > 面向 **AI 应用研发与测试验收** 的全链路安全检查、漏洞审计、插件测试、系统测试与发布门禁 Agent Skill。  
 > 坚持 **「证据契约（精确到 `file:line`）+ 四探针分层核查 + 确定性 Python 门禁裁决（禁止模型手算放行）」**，一键产出 Markdown 审计报告与可交互单文件 HTML 门禁看板。
@@ -13,7 +13,7 @@
 
 ## 核心特性
 
-1. **传统代码安全 + AI/Agent 专属安全双覆盖**：内置 14 条零依赖静态规则（[scan_security.py](skills/security-testing-gate/scripts/scan_security.py)），同时检测 OWASP Top 10（硬编码密钥、SQL/命令注入、不安全反序列化、`eval`/XSS、弱哈希、禁用 TLS 校验）与 AI 安全威胁（间接 Prompt 注入、`curl|sh` 远程管道、凭据外泄模式、零宽字符混淆）。
+1. **传统代码安全 + AI/Agent 专属安全双覆盖**：内置 16 条零依赖静态规则（[scan_security.py](skills/security-testing-gate/scripts/scan_security.py)），同时检测 OWASP Top 10（硬编码密钥、SQL/命令注入、路径穿越、不安全反序列化、`eval`/XSS、弱哈希、禁用 TLS 校验、缺 HTTP 超时）与 AI 安全威胁（间接 Prompt 注入、`curl|sh` 远程管道、凭据外泄模式、零宽字符混淆），并支持 `nosec` 行内误报抑制与 `--exclude` 过滤。
 2. **插件 / Skill / MCP 专项审计**：内置契约与最小权限审计器（[audit_plugin.py](skills/security-testing-gate/scripts/audit_plugin.py)），核查 `plugin.json`/`mcp.json`/`SKILL.md` 必填元数据、死链引用、明文非本地 MCP HTTP 端点、硬编码宿主路径，并拦截 `Bash(*)` 等高危通配权限。
 3. **系统测试与异常韧性核查**：覆盖端到端主链路、接口契约与状态码、超时/429 限流退避重试、幂等与 Fail-Fast 配置健壮性；强制将未实测领域记入 `unverified_items`，绝不谎称通过。
 4. **机器确定性 GO / CONDITIONAL_GO / NO_GO 门禁裁决**：[render_gate_report.py](skills/security-testing-gate/scripts/render_gate_report.py) 直接读取结构化 `findings.json` 与 `acceptance_matrix.json` 精确算出放行结论，同步渲染审计级 Markdown 与支持按严重度/探针实时筛选的单文件 HTML 门禁看板。

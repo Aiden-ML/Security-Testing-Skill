@@ -235,7 +235,8 @@ def render_html(title: str, findings: list[dict], acceptance: dict, gate: dict) 
     }}
     .kpi-label {{ font-size: 12px; color: var(--muted); margin-bottom: 4px; }}
     .kpi-val {{ font-size: 24px; font-weight: 600; line-height: 1.2; white-space: nowrap; }}
-    .kpi-sub {{ font-size: 12px; color: var(--muted); margin-top: 4px; }}
+    .kpi-sub {{ font-size: 11.5px; color: var(--muted); margin-top: 4px; line-height: 1.4; }}
+    .nowrap {{ white-space: nowrap; }}
 
     .tabs {{ display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }}
     button {{
@@ -332,17 +333,17 @@ def render_html(title: str, findings: list[dict], acceptance: dict, gate: dict) 
       <div class="kpi">
         <div class="kpi-label">阻断级缺陷（Critical + High）</div>
         <div class="kpi-val mono" style="color:{'var(--crit)' if (sc['critical']+sc['high'])>0 else 'var(--ok)'}">{sc['critical'] + sc['high']} 项</div>
-        <div class="kpi-sub mono">Critical {sc['critical']} · High {sc['high']}</div>
+        <div class="kpi-sub mono"><span class="nowrap">Critical {sc['critical']}</span> · <span class="nowrap">High {sc['high']}</span></div>
       </div>
       <div class="kpi">
         <div class="kpi-label">待改进项（Medium + Low）</div>
         <div class="kpi-val mono">{sc['medium'] + sc['low']} 项</div>
-        <div class="kpi-sub mono">Medium {sc['medium']} · Low {sc['low']}</div>
+        <div class="kpi-sub mono"><span class="nowrap">Medium {sc['medium']}</span> · <span class="nowrap">Low {sc['low']}</span></div>
       </div>
       <div class="kpi">
         <div class="kpi-label">P0 验收标准通过率</div>
         <div class="kpi-val mono">{p0_rate}</div>
-        <div class="kpi-sub">基于 acceptance_matrix.json</div>
+        <div class="kpi-sub">来源：验收追踪矩阵</div>
       </div>
       <div class="kpi">
         <div class="kpi-label">诚实声明未验证域</div>

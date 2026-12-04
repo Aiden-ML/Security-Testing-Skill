@@ -1,4 +1,4 @@
-# `security-testing-gate` 评测与实机验收报告（v1.0.0）
+# `security-testing-gate` 评测与实机验收报告（v1.1.0）
 
 本报告记录对 `security-testing-gate` 执行 **L1 静态校验 + L2 24 条触发路由盲测 + 靶场检出率回归 + 自动化单元测试 + 真机双端看板 QA** 的实测结果及实测中发现并修复的真实缺陷。
 
@@ -40,9 +40,10 @@
 
 ---
 
-## 4. 全量自动化门禁汇总（PASS）
+## 4. 全量自动化门禁汇总（v1.1.0 PASS）
 
 - `python scripts/validate_skills.py` → **PASS**（0 error, 0 warning）
+- `python skills/security-testing-gate/scripts/scan_security.py skills/security-testing-gate --fail-on low` → **PASS**（0 findings，16 条规则含 `nosec` 抑制与 `--exclude` 过滤）
 - `python skills/security-testing-gate/scripts/audit_plugin.py skills/security-testing-gate` → **PASS**（0 findings）
 - `python evals/run_eval.py --skill security-testing-gate --mode routing/ab --dry-run` → **PASS**（24 条路由集 + 5 维评分卡就绪）
-- `python -m unittest discover -s tests -v` → **6/6 tests OK**
+- `python -m unittest discover -s tests -v` → **8/8 tests OK**

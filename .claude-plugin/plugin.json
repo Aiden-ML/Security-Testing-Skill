@@ -1,0 +1,12 @@
+{
+  "name": "security-testing-gate",
+  "version": "1.0.0",
+  "description": "End-to-end security vulnerability audit (OWASP Top 10 + AI/Agent security), plugin/Skill/MCP testing, system resilience checks, and deterministic GO/NO-GO acceptance release gate.",
+  "author": {
+    "name": "Aiden-ML",
+    "email": "0625zml@gmail.com"
+  },
+  "repository": "https://github.com/Aiden-ML/Security-Testing-Skill",
+  "license": "MIT",
+  "skills": "./skills/"
+}

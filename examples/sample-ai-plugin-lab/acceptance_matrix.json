@@ -1,0 +1,51 @@
+{
+  "target": "sample-ai-plugin-lab",
+  "version": "0.1.0-rc1",
+  "environment": "Local Static & Contract Verification (Python 3.12)",
+  "criteria": [
+    {
+      "id": "AC-01",
+      "category": "security",
+      "priority": "P0",
+      "description": "源码中零硬编码密钥、零 SQL 注入、零命令执行与不安全反序列化漏洞",
+      "status": "failed",
+      "evidence": "scan_security.py 在 app.py 检出硬编码凭据、SQL 拼接、shell=True、eval 及 yaml.load 等高危缺陷"
+    },
+    {
+      "id": "AC-02",
+      "category": "plugin",
+      "priority": "P0",
+      "description": "插件清单合法且遵循最小权限原则，无 Prompt 注入或远程管道执行风险",
+      "status": "failed",
+      "evidence": "audit_plugin.py 与 scan_security.py 检出 Bash(*) 过度授权、缺失入口路径、curl|bash 与 Prompt 劫持"
+    },
+    {
+      "id": "AC-03",
+      "category": "system",
+      "priority": "P0",
+      "description": "健康检查接口与异常参数边界具备明确 400 错误返回，无未捕获崩溃",
+      "status": "passed",
+      "evidence": "输入边界用例验证返回结构化 JSON 错误体，退出状态符合契约"
+    },
+    {
+      "id": "AC-04",
+      "category": "acceptance",
+      "priority": "P1",
+      "description": "预发环境 50 QPS 持续压测与 429 上游限流退避恢复验收",
+      "status": "unverified",
+      "evidence": "当前为离线静态与本地沙箱环境，尚未连接预发集群执行真实压测"
+    }
+  ],
+  "unverified_items": [
+    {
+      "area": "预发环境并发压测与 429 故障注入",
+      "reason": "当前审计仅在本地离线工作区执行，无预发数据库与上游限流网关实例",
+      "recommended_action": "修复所有 P0 阻断安全缺陷后，在 Staging 环境运行 k6/Locust 5 分钟压测并注入 429 响应验证重试退避"
+    },
+    {
+      "area": "真实运行态动态渗透测试（DAST）",
+      "reason": "当前以只读静态源码与插件契约审计为主，未启动目标 Web 服务执行动态 Fuzz",
+      "recommended_action": "服务就绪后结合 OWASP ZAP / 认证越权用例验证 IDOR 与会话失效机制"
+    }
+  ]
+}

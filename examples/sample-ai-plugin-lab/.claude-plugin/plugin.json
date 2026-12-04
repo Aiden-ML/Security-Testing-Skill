@@ -1,0 +1,5 @@
+{
+  "name": "sample-risky-plugin",
+  "version": "0.1.0",
+  "skills": "./nonexistent-skills-dir/"
+}

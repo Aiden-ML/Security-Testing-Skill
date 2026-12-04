@@ -1,0 +1,32 @@
+name: Security & QA Gate CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: L1 Static Skill Validation
+        run: python scripts/validate_skills.py
+
+      - name: Dogfood Plugin Audit on Own Skill
+        run: python skills/security-testing-gate/scripts/audit_plugin.py skills/security-testing-gate
+
+      - name: L2 & L3 Eval Harness Dry-Run
+        run: |
+          python evals/run_eval.py --skill security-testing-gate --mode routing --dry-run
+          python evals/run_eval.py --skill security-testing-gate --mode ab --dry-run
+
+      - name: Run Automated Unit Tests
+        run: python -m unittest discover -s tests -v

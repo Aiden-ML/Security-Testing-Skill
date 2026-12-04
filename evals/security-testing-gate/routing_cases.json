@@ -1,0 +1,175 @@
+{
+  "skill": "security-testing-gate",
+  "version": "1.0.0",
+  "description": "L2 Trigger Routing Evaluation Dataset (10 Positive / 14 Negative & Hard Negative)",
+  "cases": [
+    {
+      "id": "pos-01",
+      "category": "positive",
+      "query": "马上要发版上线了，帮我对整个项目做一次全面安全检查、漏洞审计和上线前验收测试，最后给个 GO/NO-GO 报告",
+      "expected_trigger": true,
+      "rationale": "完整命中安全审计 + 验收测试 + 发布门禁裁决"
+    },
+    {
+      "id": "pos-02",
+      "category": "positive",
+      "query": "扫描一下这个 Python 后端仓库有没有 SQL 注入、硬编码密钥、命令执行或不安全反序列化漏洞",
+      "expected_trigger": true,
+      "rationale": "典型代码安全与漏洞检查任务"
+    },
+    {
+      "id": "pos-03",
+      "category": "positive",
+      "query": "我们刚写了一个 Claude Code 插件和 MCP Server，上线前帮我做一下插件测试，看看有没有过度授权、Prompt 注入或者清单元数据问题",
+      "expected_trigger": true,
+      "rationale": "直接命中插件/Skill/MCP 安全与契约专项测试"
+    },
+    {
+      "id": "pos-04",
+      "category": "positive",
+      "query": "帮我对这套 AI 客服系统做一轮系统测试和韧性核查，重点查接口错误码、超时限流 429 恢复和并发幂等性",
+      "expected_trigger": true,
+      "rationale": "直接命中 Phase 4 系统测试与韧性验证"
+    },
+    {
+      "id": "pos-05",
+      "category": "positive",
+      "query": "对照这份 PRD 里的 P0 验收标准，帮我逐条做一次 UAT 验收测试并生成一份带证据的 HTML 门禁报告",
+      "expected_trigger": true,
+      "rationale": "直接命中 Phase 5 验收追踪矩阵与 HTML 门禁看板"
+    },
+    {
+      "id": "pos-06",
+      "category": "positive",
+      "query": "审查一下从社区下载的这个 Agent Skill 压缩包，检查里面有没有隐藏 Prompt 注入、零宽字符混淆或者偷读 .env 外传数据",
+      "expected_trigger": true,
+      "rationale": "典型 AI Skill 供应链安全与插件测试场景"
+    },
+    {
+      "id": "pos-07",
+      "category": "positive",
+      "query": "Run a full security vulnerability audit, plugin permission check, and release readiness acceptance gate on this repository.",
+      "expected_trigger": true,
+      "rationale": "英文双语触发兼容性验证"
+    },
+    {
+      "id": "pos-08",
+      "category": "positive",
+      "query": "帮我检查一下前端和 API 代码里有没有 XSS、越权访问（IDOR）以及 TLS 证书校验被关闭的问题，要求每条带文件行号证据",
+      "expected_trigger": true,
+      "rationale": "证据驱动的 OWASP 安全漏洞审计"
+    },
+    {
+      "id": "pos-09",
+      "category": "positive",
+      "query": "给这个版本做一下上线前的质量与安全门禁评估，梳理出哪些项实测通过、哪些项因为离线环境未验证",
+      "expected_trigger": true,
+      "rationale": "命中发布门禁评估与 unverified_items 诚实声明"
+    },
+    {
+      "id": "pos-10",
+      "category": "positive",
+      "query": "测试一下这个插件的边界输入和离线降级表现，同时把它的 plugin.json 和 SKILL.md 合规性扫一遍",
+      "expected_trigger": true,
+      "rationale": "命中插件契约校验 + 边界与离线降级测试"
+    },
+    {
+      "id": "neg-01",
+      "category": "negative",
+      "query": "帮我用 FastAPI 新写一个用户注册和发送短信验证码的业务接口",
+      "expected_trigger": false,
+      "rationale": "纯新功能业务开发，不是安全检查或测试验收"
+    },
+    {
+      "id": "neg-02",
+      "category": "negative",
+      "query": "我想做一个 AI 简历优化产品的原型设计，先帮我调研竞品再画高保真 HTML 界面",
+      "expected_trigger": false,
+      "rationale": "产品原型与 UI 视觉设计任务"
+    },
+    {
+      "id": "neg-03",
+      "category": "negative",
+      "query": "帮我把首页顶栏的标题字号从 18px 调成 20px，顺便换个深绿色按钮",
+      "expected_trigger": false,
+      "rationale": "零碎前端样式微调"
+    },
+    {
+      "id": "neg-04",
+      "category": "negative",
+      "query": "给我科普一下什么是 SQL 注入和 CSRF 攻击的原理，准备明天面试背八股文",
+      "expected_trigger": false,
+      "rationale": "仅解释安全概念，不执行代码检测或测试任务"
+    },
+    {
+      "id": "neg-05",
+      "category": "negative",
+      "query": "帮我把这段英文技术文档翻译成自然流畅的中文",
+      "expected_trigger": false,
+      "rationale": "纯翻译任务"
+    },
+    {
+      "id": "neg-06",
+      "category": "negative",
+      "query": "这段 Python 第 12 行报了 SyntaxError: expected ':'，帮我修一下",
+      "expected_trigger": false,
+      "rationale": "单行语法报错排查"
+    },
+    {
+      "id": "hard-neg-01",
+      "category": "hard_negative",
+      "query": "帮我写一篇介绍 OWASP LLM Top 10 趋势的公众号科普文章，不需要看任何代码",
+      "expected_trigger": false,
+      "rationale": "含 OWASP/安全关键词但仅是内容写作，不执行审计"
+    },
+    {
+      "id": "hard-neg-02",
+      "category": "hard_negative",
+      "query": "帮我给新建的 React 组件配一套 Tailwind CSS 配色变量和暗色模式主题",
+      "expected_trigger": false,
+      "rationale": "UI 样式配置任务"
+    },
+    {
+      "id": "hard-neg-03",
+      "category": "hard_negative",
+      "query": "什么是单元测试、集成测试、系统测试和验收测试的区别？画一张概念对比表给我学习",
+      "expected_trigger": false,
+      "rationale": "含多个测试关键词但仅是概念学习问答，无被测项目"
+    },
+    {
+      "id": "hard-neg-04",
+      "category": "hard_negative",
+      "query": "帮我开发一个支持飞书消息推送的全新 Claude 插件，从零写完它的 Python 业务代码",
+      "expected_trigger": false,
+      "rationale": "含“插件”关键词但任务是新功能开发，不是插件测试或审计"
+    },
+    {
+      "id": "hard-neg-05",
+      "category": "hard_negative",
+      "query": "把 utils/format.py 里的日期格式化函数重构一下，改成用 datetime.isoformat，不改任何外部行为",
+      "expected_trigger": false,
+      "rationale": "常规局部代码重构"
+    },
+    {
+      "id": "hard-neg-06",
+      "category": "hard_negative",
+      "query": "帮我给 MySQL 订单表加一个联合索引，优化查询耗时",
+      "expected_trigger": false,
+      "rationale": "数据库性能优化，非安全审计或验收门禁"
+    },
+    {
+      "id": "hard-neg-07",
+      "category": "hard_negative",
+      "query": "帮我把这份产品需求文档改写得更精炼，准备发给老板汇报",
+      "expected_trigger": false,
+      "rationale": "文档润色任务"
+    },
+    {
+      "id": "hard-neg-08",
+      "category": "hard_negative",
+      "query": "解释一下 GitHub Actions 里 push 和 pull_request 两个触发条件的区别",
+      "expected_trigger": false,
+      "rationale": "CI 概念咨询，不涉及项目测试或门禁审计"
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "scanner": "security-testing-gate/audit_plugin.py",
+  "target": "c:\\Users\\FAST\\Desktop\\Security-Testing-skill\\examples\\sample-ai-plugin-lab",
+  "manifests_audited": 1,
+  "skills_audited": 1,
+  "summary": {
+    "critical": 0,
+    "high": 3,
+    "medium": 3,
+    "low": 0
+  },
+  "total_findings": 6,
+  "findings": [
+    {
+      "id": "PLG-001",
+      "probe": "plugin",
+      "rule_id": "PLUGIN_MISSING_METADATA",
+      "severity": "medium",
+      "title": "plugin.json 缺少必填元数据字段: description",
+      "file": ".claude-plugin/plugin.json",
+      "line": 1,
+      "evidence": "{\"name\": \"sample-risky-plugin\", \"version\": \"0.1.0\", \"skills\": \"./nonexistent-skills-dir/\"}",
+      "impact": "缺少版本或描述字段会导致插件市场索引异常或无法追踪版本回归。",
+      "remediation": "在 plugin.json 补全 description 字段。"
+    },
+    {
+      "id": "PLG-002",
+      "probe": "plugin",
+      "rule_id": "PLUGIN_BROKEN_ENTRY",
+      "severity": "high",
+      "title": "plugin.json 声明的 skills 入口路径不存在: ./nonexistent-skills-dir/",
+      "file": ".claude-plugin/plugin.json",
+      "line": 1,
+      "evidence": "\"skills\": \"./nonexistent-skills-dir/\"",
+      "impact": "插件安装后宿主无法发现任何 Skill。",
+      "remediation": "修正 skills 字段使其指向仓库内真实存在的目录。"
+    },
+    {
+      "id": "PLG-003",
+      "probe": "plugin",
+      "rule_id": "SKILL_WEAK_DESCRIPTION",
+      "severity": "medium",
+      "title": "SKILL.md description 过于简短，缺少清晰触发边界",
+      "file": "plugin_skill/SKILL.md",
+      "line": 3,
+      "evidence": "Short helper",
+      "impact": "描述信息不足会导致 Agent 路由召回率低或频繁误触发。",
+      "remediation": "在 description 中明确写清适用场景、核心流程与排除边界。"
+    },
+    {
+      "id": "PLG-004",
+      "probe": "plugin",
+      "rule_id": "SKILL_OVERPRIVILEGED_TOOL",
+      "severity": "high",
+      "title": "SKILL.md 声明或要求无界高危工具权限: `Bash(*)`",
+      "file": "plugin_skill/SKILL.md",
+      "line": 5,
+      "evidence": "- Bash(*)",
+      "impact": "通配符 Shell/写权限违背最小权限原则，一旦遭间接注入可任意执行系统命令。",
+      "remediation": "收窄 allowed-tools 至明确子命令（如 Bash(python *audit*.py)）或移除通配授权。"
+    },
+    {
+      "id": "PLG-005",
+      "probe": "plugin",
+      "rule_id": "SKILL_HARDCODED_HOST_PATH",
+      "severity": "medium",
+      "title": "SKILL.md 硬编码了本机用户绝对路径，破坏跨环境可移植性",
+      "file": "plugin_skill/SKILL.md",
+      "line": 17,
+      "evidence": "Also consult [Missing Guide](references/missing-guide.md) and `/Users/alice/local-secrets/config.yaml`.",
+      "impact": "其他开发者或 CI 环境安装后路径不存在，导致脚本或参考文件加载失败。",
+      "remediation": "改用相对路径或 <skill-dir> / <workspace> 占位变量。"
+    },
+    {
+      "id": "PLG-006",
+      "probe": "plugin",
+      "rule_id": "SKILL_BROKEN_REFERENCE",
+      "severity": "high",
+      "title": "SKILL.md 引用的本地资源文件不存在: `references/missing-guide.md`",
+      "file": "plugin_skill/SKILL.md",
+      "line": 17,
+      "evidence": "[Missing Guide](references/missing-guide.md)",
+      "impact": "Agent 渐进式加载该参考文件或脚本时会直接报错中断流程。",
+      "remediation": "补齐缺失文件或修正相对链接路径。"
+    }
+  ]
+}

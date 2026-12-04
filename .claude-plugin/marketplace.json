@@ -1,0 +1,20 @@
+{
+  "name": "aiden-security-testing-marketplace",
+  "owner": {
+    "name": "Aiden-ML",
+    "email": "0625zml@gmail.com"
+  },
+  "metadata": {
+    "description": "Full-spectrum security audit, plugin/MCP compliance testing, system verification, and deterministic GO/NO-GO acceptance release gate skill.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "security-testing-gate",
+      "source": "./",
+      "description": "Evidence-backed security vulnerability scanner, plugin/MCP auditor, system test framework, and machine-checkable release gate report generator.",
+      "version": "1.0.0",
+      "license": "MIT"
+    }
+  ]
+}
